@@ -1,4 +1,4 @@
-package com.abnamro.otcp.dbstuff;
+package com.zegamer.planes.planeStuff;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
