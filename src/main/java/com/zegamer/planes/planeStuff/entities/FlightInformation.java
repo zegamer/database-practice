@@ -1,4 +1,4 @@
-package com.zegamer.planes.entities;
+package com.zegamer.planes.planeStuff.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -18,7 +18,7 @@ public class FlightInformation {
     @Column(name = "plane_type", nullable = false, length = 100)
     String planeType;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "airline_id", nullable = false)
     Airline airline;
 

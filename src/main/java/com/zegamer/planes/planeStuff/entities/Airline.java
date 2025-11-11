@@ -1,4 +1,4 @@
-package com.zegamer.planes.entities;
+package com.zegamer.planes.planeStuff.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;

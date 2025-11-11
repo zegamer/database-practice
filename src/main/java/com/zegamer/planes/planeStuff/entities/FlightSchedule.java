@@ -1,9 +1,8 @@
-package com.zegamer.planes.entities;
+package com.zegamer.planes.planeStuff.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
 
-import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -16,7 +15,7 @@ public class FlightSchedule {
     @GeneratedValue(strategy = GenerationType.UUID)
     UUID id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "flight_id", nullable = false)
     FlightInformation flightInformation;
 

@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class DbStuffApplication {
+public class PlaneStuffApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(DbStuffApplication.class, args);
+        SpringApplication.run(PlaneStuffApplication.class, args);
     }
 
 }

@@ -1,16 +1,16 @@
 databaseChangeLog:
   - changeSet:
-      id: 01-create-schema
+      id: create-schema
       author: zegamer
       changes:
         - sqlFile:
-            path: 01-create-schema.sql
+            path: 1762888384-create-schema.sql
             relativeToChangelogFile: true
   - changeSet:
-      id: 02-create-tables
+      id: create-tables
       author: zegamer
       changes:
         - sqlFile:
-            path: 02-create-tables.sql
+            path: 1762888398-create-tables.sql
             relativeToChangelogFile: true
 
