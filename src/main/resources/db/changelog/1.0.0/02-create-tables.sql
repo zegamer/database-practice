@@ -1,10 +1,10 @@
 create table flight_history.airline
 (
     id uuid primary key default gen_random_uuid(),
-    airline_name varchar(255) not null,
+    airline_name varchar(100) not null,
     country varchar(100) not null,
-    iata_code char(2) not null,
-    icao_code char(3) not null,
+    iata_code char(5) not null,
+    icao_code char(5) not null,
     total_flights integer not null
 );
 
