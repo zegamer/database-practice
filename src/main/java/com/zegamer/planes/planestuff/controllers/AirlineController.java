@@ -1,7 +1,7 @@
-package com.zegamer.planes.planeStuff.controllers;
+package com.zegamer.planes.planestuff.controllers;
 
-import com.zegamer.planes.planeStuff.entities.Airline;
-import com.zegamer.planes.planeStuff.services.AirlineService;
+import com.zegamer.planes.planestuff.entities.Airline;
+import com.zegamer.planes.planestuff.services.AirlineService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;

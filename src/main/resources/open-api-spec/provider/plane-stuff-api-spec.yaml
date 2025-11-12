@@ -1,0 +1,938 @@
+openapi: 3.1.0
+info:
+  title: Flight Scheduling & Pricing Strategy API
+  description: |
+    API for managing airline flight schedules with plans to expand into a dynamic pricing strategy platform.
+    
+    This API provides endpoints for:
+    - Managing airline information (IATA/ICAO codes, country details)
+    - Flight information management (plane types, capacity, flight numbers)
+    - Flight schedule tracking (departure/arrival times, airports)
+    
+    Future expansion will include pricing tiers, dynamic pricing rules, and analytics for pricing analysts.
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: mak17593@outlook.com
+  license:
+    name: MIT License
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+  - url: https://api.example.com
+    description: Production server (TBD)
+
+tags:
+  - name: Airlines
+    description: Operations for managing airline information
+  - name: Flight Information
+    description: Operations for managing flight configurations
+  - name: Flight Schedules
+    description: Operations for managing flight schedules
+
+paths:
+  /airlines:
+    get:
+      tags:
+        - Airlines
+      summary: List all airlines
+      description: Retrieve a list of all airlines in the system
+      operationId: listAirlines
+      parameters:
+        - name: page
+          in: query
+          description: Page number for pagination (0-indexed)
+          required: false
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: size
+          in: query
+          description: Number of items per page
+          required: false
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Airline'
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+                  currentPage:
+                    type: integer
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Airlines
+      summary: Create a new airline
+      description: Add a new airline to the system
+      operationId: createAirline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AirlineCreateRequest'
+      responses:
+        '201':
+          description: Airline created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Airline'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Conflict - Airline with this ICAO or IATA code already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /airlines/{icao_code}:
+    get:
+      tags:
+        - Airlines
+      summary: Get airline by ICAO code
+      description: Retrieve detailed information about a specific airline
+      operationId: getAirlineByIcao
+      parameters:
+        - name: icao_code
+          in: path
+          description: ICAO code of the airline (e.g., UAL for United Airlines)
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Z]{3}$'
+            example: UAL
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Airline'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    patch:
+      tags:
+        - Airlines
+      summary: Update airline
+      description: Update specific fields of an airline
+      operationId: updateAirline
+      parameters:
+        - name: icao_code
+          in: path
+          description: ICAO code of the airline to update
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Z]{3}$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AirlineUpdateRequest'
+      responses:
+        '200':
+          description: Airline updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Airline'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - Airlines
+      summary: Delete airline
+      description: Remove an airline from the system
+      operationId: deleteAirline
+      parameters:
+        - name: icao_code
+          in: path
+          description: ICAO code of the airline to delete
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Z]{3}$'
+      responses:
+        '204':
+          description: Airline deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Conflict - Cannot delete airline with associated flights
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /flights:
+    get:
+      tags:
+        - Flight Information
+      summary: List all flight configurations
+      description: Retrieve a list of all flight configurations
+      operationId: listFlights
+      parameters:
+        - name: page
+          in: query
+          description: Page number for pagination (0-indexed)
+          required: false
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: size
+          in: query
+          description: Number of items per page
+          required: false
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FlightInformation'
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+                  currentPage:
+                    type: integer
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Flight Information
+      summary: Create new flight configuration
+      description: Add a new flight configuration to the system
+      operationId: createFlight
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlightInformationCreateRequest'
+      responses:
+        '201':
+          description: Flight configuration created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlightInformation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Airline not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict - Flight number already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /flights/{flight_number}:
+    get:
+      tags:
+        - Flight Information
+      summary: Get flight details by flight number
+      description: Retrieve detailed information about a specific flight configuration
+      operationId: getFlightByNumber
+      parameters:
+        - name: flight_number
+          in: path
+          description: Flight number (e.g., UA123)
+          required: true
+          schema:
+            type: string
+            example: UA123
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlightInformation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    patch:
+      tags:
+        - Flight Information
+      summary: Update flight configuration
+      description: Update specific fields of a flight configuration
+      operationId: updateFlight
+      parameters:
+        - name: flight_number
+          in: path
+          description: Flight number of the flight to update
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlightInformationUpdateRequest'
+      responses:
+        '200':
+          description: Flight configuration updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlightInformation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - Flight Information
+      summary: Delete flight configuration
+      description: Remove a flight configuration from the system
+      operationId: deleteFlight
+      parameters:
+        - name: flight_number
+          in: path
+          description: Flight number of the flight to delete
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Flight configuration deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Conflict - Cannot delete flight with associated schedules
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /flights/airline/{icao_code}:
+    get:
+      tags:
+        - Flight Information
+      summary: Get all flights for an airline
+      description: Retrieve all flight configurations for a specific airline
+      operationId: getFlightsByAirline
+      parameters:
+        - name: icao_code
+          in: path
+          description: ICAO code of the airline
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Z]{3}$'
+        - name: page
+          in: query
+          description: Page number for pagination (0-indexed)
+          required: false
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: size
+          in: query
+          description: Number of items per page
+          required: false
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FlightInformation'
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+                  currentPage:
+                    type: integer
+        '404':
+          description: Airline not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /schedules:
+    get:
+      tags:
+        - Flight Schedules
+      summary: List all flight schedules
+      description: Retrieve a list of all flight schedules with optional filtering
+      operationId: listSchedules
+      parameters:
+        - name: flight_number
+          in: query
+          description: Filter by flight number
+          required: false
+          schema:
+            type: string
+        - name: origin_airport
+          in: query
+          description: Filter by origin airport code
+          required: false
+          schema:
+            type: string
+            pattern: '^[A-Z]{3}$'
+        - name: destination_airport
+          in: query
+          description: Filter by destination airport code
+          required: false
+          schema:
+            type: string
+            pattern: '^[A-Z]{3}$'
+        - name: departure_date_from
+          in: query
+          description: Filter schedules departing on or after this date (ISO 8601 format)
+          required: false
+          schema:
+            type: string
+            format: date-time
+            example: '2025-01-01T00:00:00Z'
+        - name: departure_date_to
+          in: query
+          description: Filter schedules departing on or before this date (ISO 8601 format)
+          required: false
+          schema:
+            type: string
+            format: date-time
+            example: '2025-12-31T23:59:59Z'
+        - name: page
+          in: query
+          description: Page number for pagination (0-indexed)
+          required: false
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+        - name: size
+          in: query
+          description: Number of items per page
+          required: false
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FlightSchedule'
+                  totalElements:
+                    type: integer
+                  totalPages:
+                    type: integer
+                  currentPage:
+                    type: integer
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Flight Schedules
+      summary: Create new flight schedule
+      description: Add a new flight schedule to the system
+      operationId: createSchedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlightScheduleCreateRequest'
+      responses:
+        '201':
+          description: Flight schedule created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlightSchedule'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Flight information not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /schedules/{schedule_id}:
+    patch:
+      tags:
+        - Flight Schedules
+      summary: Update a schedule
+      description: Update specific fields of a flight schedule
+      operationId: updateSchedule
+      parameters:
+        - name: schedule_id
+          in: path
+          description: UUID of the schedule to update
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FlightScheduleUpdateRequest'
+      responses:
+        '200':
+          description: Schedule updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlightSchedule'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - Flight Schedules
+      summary: Delete a schedule
+      description: Remove a flight schedule from the system
+      operationId: deleteSchedule
+      parameters:
+        - name: schedule_id
+          in: path
+          description: UUID of the schedule to delete
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Schedule deleted successfully
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    Airline:
+      type: object
+      required:
+        - id
+        - airlineName
+        - country
+        - iataCode
+        - icaoCode
+        - totalFlights
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the airline
+          example: 550e8400-e29b-41d4-a716-446655440000
+        airlineName:
+          type: string
+          maxLength: 100
+          description: Full name of the airline
+          example: United Airlines
+        country:
+          type: string
+          maxLength: 100
+          description: Country where the airline is based
+          example: United States
+        iataCode:
+          type: string
+          maxLength: 5
+          pattern: '^[A-Z0-9]{2}$'
+          description: IATA (International Air Transport Association) airline code
+          example: UA
+        icaoCode:
+          type: string
+          maxLength: 5
+          pattern: '^[A-Z]{3}$'
+          description: ICAO (International Civil Aviation Organization) airline code
+          example: UAL
+        totalFlights:
+          type: integer
+          minimum: 0
+          description: Total number of flight configurations for this airline
+          example: 1500
+
+    AirlineCreateRequest:
+      type: object
+      required:
+        - airlineName
+        - country
+        - iataCode
+        - icaoCode
+      properties:
+        airlineName:
+          type: string
+          maxLength: 100
+          example: United Airlines
+        country:
+          type: string
+          maxLength: 100
+          example: United States
+        iataCode:
+          type: string
+          maxLength: 5
+          pattern: '^[A-Z0-9]{2}$'
+          example: UA
+        icaoCode:
+          type: string
+          maxLength: 5
+          pattern: '^[A-Z]{3}$'
+          example: UAL
+        totalFlights:
+          type: integer
+          minimum: 0
+          default: 0
+          example: 0
+
+    AirlineUpdateRequest:
+      type: object
+      properties:
+        airlineName:
+          type: string
+          maxLength: 100
+          example: United Airlines Inc.
+        country:
+          type: string
+          maxLength: 100
+          example: USA
+        totalFlights:
+          type: integer
+          minimum: 0
+          example: 1501
+      description: All fields are optional for PATCH operation
+
+    FlightInformation:
+      type: object
+      required:
+        - id
+        - planeType
+        - flightNumber
+        - capacity
+        - airline
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the flight configuration
+          example: 660e8400-e29b-41d4-a716-446655440000
+        planeType:
+          type: string
+          maxLength: 100
+          description: Type/model of the aircraft
+          example: Boeing 737-800
+        flightNumber:
+          type: string
+          maxLength: 10
+          description: Flight number identifier
+          example: UA123
+        capacity:
+          type: integer
+          minimum: 1
+          description: Total passenger capacity
+          example: 180
+        airline:
+          $ref: '#/components/schemas/Airline'
+
+    FlightInformationCreateRequest:
+      type: object
+      required:
+        - planeType
+        - flightNumber
+        - capacity
+        - airlineIcaoCode
+      properties:
+        planeType:
+          type: string
+          maxLength: 100
+          example: Boeing 737-800
+        flightNumber:
+          type: string
+          maxLength: 10
+          example: UA123
+        capacity:
+          type: integer
+          minimum: 1
+          example: 180
+        airlineIcaoCode:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: ICAO code of the airline operating this flight
+          example: UAL
+
+    FlightInformationUpdateRequest:
+      type: object
+      properties:
+        planeType:
+          type: string
+          maxLength: 100
+          example: Boeing 737-900
+        capacity:
+          type: integer
+          minimum: 1
+          example: 189
+      description: All fields are optional for PATCH operation. Flight number and airline cannot be changed.
+
+    FlightSchedule:
+      type: object
+      required:
+        - id
+        - flightInformation
+        - departureTime
+        - arrivalTime
+        - originAirportCode
+        - destinationAirportCode
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier for the flight schedule
+          example: 770e8400-e29b-41d4-a716-446655440000
+        flightInformation:
+          $ref: '#/components/schemas/FlightInformation'
+        departureTime:
+          type: string
+          format: date-time
+          description: Scheduled departure time (ISO 8601 format with timezone)
+          example: '2025-12-01T10:30:00-05:00'
+        arrivalTime:
+          type: string
+          format: date-time
+          description: Scheduled arrival time (ISO 8601 format with timezone)
+          example: '2025-12-01T14:45:00-08:00'
+        originAirportCode:
+          type: string
+          maxLength: 5
+          pattern: '^[A-Z]{3}$'
+          description: IATA code of the departure airport
+          example: JFK
+        destinationAirportCode:
+          type: string
+          maxLength: 5
+          pattern: '^[A-Z]{3}$'
+          description: IATA code of the arrival airport
+          example: LAX
+
+    FlightScheduleCreateRequest:
+      type: object
+      required:
+        - flightNumber
+        - departureTime
+        - arrivalTime
+        - originAirportCode
+        - destinationAirportCode
+      properties:
+        flightNumber:
+          type: string
+          description: Flight number for this schedule
+          example: UA123
+        departureTime:
+          type: string
+          format: date-time
+          example: '2025-12-01T10:30:00-05:00'
+        arrivalTime:
+          type: string
+          format: date-time
+          example: '2025-12-01T14:45:00-08:00'
+        originAirportCode:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: JFK
+        destinationAirportCode:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: LAX
+
+    FlightScheduleUpdateRequest:
+      type: object
+      properties:
+        departureTime:
+          type: string
+          format: date-time
+          example: '2025-12-01T11:00:00-05:00'
+        arrivalTime:
+          type: string
+          format: date-time
+          example: '2025-12-01T15:15:00-08:00'
+        originAirportCode:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: EWR
+        destinationAirportCode:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: SFO
+      description: All fields are optional for PATCH operation
+
+    Error:
+      type: object
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+        - path
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp when the error occurred
+          example: '2025-11-12T10:30:00Z'
+        status:
+          type: integer
+          description: HTTP status code
+          example: 400
+        error:
+          type: string
+          description: HTTP status text
+          example: Bad Request
+        message:
+          type: string
+          description: Detailed error message
+          example: Invalid flight number format
+        path:
+          type: string
+          description: API endpoint path where the error occurred
+          example: /flights/INVALID123
+        validationErrors:
+          type: array
+          description: List of validation errors (if applicable)
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                example: capacity
+              message:
+                type: string
+                example: must be greater than or equal to 1
+
+  responses:
+    BadRequest:
+      description: Bad request - Invalid input data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            timestamp: '2025-11-12T10:30:00Z'
+            status: 400
+            error: Bad Request
+            message: Invalid request parameters
+            path: /airlines
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            timestamp: '2025-11-12T10:30:00Z'
+            status: 404
+            error: Not Found
+            message: Resource not found
+            path: /airlines/XXX
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            timestamp: '2025-11-12T10:30:00Z'
+            status: 500
+            error: Internal Server Error
+            message: An unexpected error occurred
+            path: /airlines

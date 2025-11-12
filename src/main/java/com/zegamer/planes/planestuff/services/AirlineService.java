@@ -1,8 +1,8 @@
-package com.zegamer.planes.planeStuff.services;
+package com.zegamer.planes.planestuff.services;
 
 
-import com.zegamer.planes.planeStuff.entities.Airline;
-import com.zegamer.planes.planeStuff.repositories.AirlineRepository;
+import com.zegamer.planes.planestuff.entities.Airline;
+import com.zegamer.planes.planestuff.repositories.AirlineRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

@@ -143,7 +143,8 @@ I (& copilot) thought these features would be a good idea to implement.
   - [x] Initialize Spring Boot project with necessary (initial) dependencies
   - [x] Set up PostgreSQL database with Docker Compose
   - [x] Configure Liquibase for database migrations
-  - [ ] Create base packages (controller, service, repository, model, dto)
+  - [x] Create default open api spec
+  - [x] Create base packages (controller, service, repository, model, dto)
   - [x] Create base entities for Airline, Flight Information, Flight Schedule
   - [ ] Implement basic CRUD APIs for Airlines, Flights, and Schedules
 - [ ] **Testing and error handling**

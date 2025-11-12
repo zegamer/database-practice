@@ -1,8 +1,12 @@
+import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
+
 plugins {
     id 'java'
     id 'org.springframework.boot' version '3.5.7'
     id 'io.spring.dependency-management' version '1.1.7'
+    id "org.openapi.generator" version '7.14.0'
 }
+
 
 group = 'com.zegamer.planes'
 version = '0.0.1-SNAPSHOT'
@@ -25,16 +29,24 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-docker-compose")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 
-    implementation("org.projectlombok:lombok:1.18.42")
+    compileOnly("org.projectlombok:lombok:1.18.42")
+    annotationProcessor("org.projectlombok:lombok:1.18.42")
+
     implementation("org.projectlombok:lombok-mapstruct-binding:0.2.0")
     implementation("org.mapstruct:mapstruct:1.6.3")
     implementation("org.mapstruct:mapstruct-processor:1.6.3")
 
-    annotationProcessor("org.projectlombok:lombok:1.18.42")
-
     implementation("org.liquibase:liquibase-core:5.0.1")
     runtimeOnly('org.postgresql:postgresql')
 
+    // OpenAPI and Validation Dependencies
+    implementation("io.swagger.core.v3:swagger-annotations:2.2.40")
+    implementation("jakarta.validation:jakarta.validation-api:4.0.0-M1")
+    implementation("org.hibernate.validator:hibernate-validator:9.1.0.Final")
+//    implementation("tools.jackson.core:jackson-databind:3.0.2")
+    implementation("org.openapitools:jackson-databind-nullable:0.2.8")
+    implementation("jakarta.annotation:jakarta.annotation-api:3.0.0")
+//    compileOnly("jakarta.servlet:jakarta.servlet-api")
 
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
@@ -43,4 +55,47 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+
+ext.globalOpenApiConfigOptions = [
+        sourceFolder                  : "", // Prevents nested "src/main/java" structure
+        returnResponse                : "true",
+        dataLibrary                   : "java8-localdate",
+        additionalModelTypeAnnotations: "@lombok.Data;@lombok.Builder;@lombok.AllArgsConstructor;@lombok.NoArgsConstructor",
+        interfaceOnly                 : "true",
+        skipDefaultInterface          : "true",
+        useSwaggerAnnotations         : "true",
+        generatePom                   : "false",
+        useJakartaEe                  : "true",
+        validateSpec                  : "false",
+        useBeanValidation             : "true",
+        performBeanValidation         : "true",
+        immutableModels               : "true",
+        useTags                       : "true"
+]
+
+
+tasks.register("openApiPlaneStuffCodeGenerator", GenerateTask) {
+    generatorName = "spring"
+    configOptions = globalOpenApiConfigOptions
+    generateApiDocumentation = true
+    inputSpec = "src/main/resources/open-api-spec/provider/plane-stuff-api-spec.yaml"
+    outputDir = "${projectDir}/build/src/main/java"
+    invokerPackage = "com.zegamer.planes.planesStuff.provider.resources"
+    apiPackage = "com.zegamer.planes.planesStuff.provider.controllers"
+    modelPackage = "com.zegamer.planes.planesStuff.provider.models"
+}
+
+compileJava {
+    dependsOn tasks.named("openApiPlaneStuffCodeGenerator")
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir "src/main/java"
+            srcDir "${projectDir}/build/src/main/java"
+        }
+    }
 }

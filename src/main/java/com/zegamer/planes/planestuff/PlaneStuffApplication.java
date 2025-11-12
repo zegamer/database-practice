@@ -1,4 +1,4 @@
-package com.zegamer.planes.planeStuff;
+package com.zegamer.planes.planestuff;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

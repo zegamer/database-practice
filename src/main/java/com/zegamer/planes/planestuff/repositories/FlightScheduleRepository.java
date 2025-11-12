@@ -1,6 +1,6 @@
-package com.zegamer.planes.planeStuff.repositories;
+package com.zegamer.planes.planestuff.repositories;
 
-import com.zegamer.planes.planeStuff.entities.FlightSchedule;
+import com.zegamer.planes.planestuff.entities.FlightSchedule;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

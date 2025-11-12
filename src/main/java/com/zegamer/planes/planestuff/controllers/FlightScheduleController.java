@@ -1,8 +1,8 @@
-package com.zegamer.planes.planeStuff.controllers;
+package com.zegamer.planes.planestuff.controllers;
 
-import com.zegamer.planes.planeStuff.entities.Airline;
-import com.zegamer.planes.planeStuff.entities.FlightInformation;
-import com.zegamer.planes.planeStuff.entities.FlightSchedule;
+import com.zegamer.planes.planestuff.entities.Airline;
+import com.zegamer.planes.planestuff.entities.FlightInformation;
+import com.zegamer.planes.planestuff.entities.FlightSchedule;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
