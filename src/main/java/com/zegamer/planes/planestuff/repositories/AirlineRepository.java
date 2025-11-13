@@ -10,6 +10,6 @@ import java.util.UUID;
 @Repository
 public interface AirlineRepository extends JpaRepository<Airline, UUID> {
 
-    List<Airline> findByAirlineName(final String airlineName);
+    List<Airline> findAirlinesByIcaoCode(final String icaoCode);
 
 }

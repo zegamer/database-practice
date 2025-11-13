@@ -1,6 +1,9 @@
 package com.zegamer.planes.planestuff.controllers;
 
-import com.zegamer.planes.planestuff.entities.Airline;
+import com.zegamer.planes.planesStuff.provider.controllers.AirlinesApi;
+import com.zegamer.planes.planesStuff.provider.models.AirlineCreateRequestDto;
+import com.zegamer.planes.planesStuff.provider.models.AirlineResponseDto;
+import com.zegamer.planes.planesStuff.provider.models.AirlineUpdateRequestDto;
 import com.zegamer.planes.planestuff.services.AirlineService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,38 +14,52 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @Slf4j
-@RequestMapping("/airlines")
 @RestController
 @RequiredArgsConstructor
-public class AirlineController {
+public class AirlineController implements AirlinesApi{
 
     private final AirlineService airlineService;
 
-    @GetMapping("/list-all")
-    public ResponseEntity<List<Airline>> listAllAirlines() {
-        log.info("Fetching all airlines");
-        return ResponseEntity.ok(airlineService.getAllAirlines());
-    }
-
-    @GetMapping("/list-airline-by-name")
-    public ResponseEntity<List<Airline>> listAirlineByName(@RequestParam("airlineName") String airlineName) {
-        log.info("Fetching all airlines by name: {}", airlineName);
-        return ResponseEntity.ok(airlineService.getAirlinesByName(airlineName));
-    }
+    //TODO:
+    // Implement patch and delete calls
+    // Check from copilot what is best industry practices for mappers and services
+    // Implement exception correctly
 
     @Transactional
-    @PostMapping("/add-airline")
-    public ResponseEntity<Void> addAirline(@RequestBody Airline airline) {
-        log.info("Adding new airline: {}", airline.getAirlineName());
-        airlineService.saveAirlines(airline);
+    @Override
+    public ResponseEntity<AirlineResponseDto> createAirline(final AirlineCreateRequestDto airlineCreateRequestDto) {
+        log.info("Adding new airline: {}", airlineCreateRequestDto.getAirlineName());
+        airlineService.saveAirline(airlineCreateRequestDto);
         return ResponseEntity.accepted().build();
     }
 
     @Transactional
-    @PostMapping("/add-multiple-airlines")
-    public ResponseEntity<Void> addMultipleAirlines(@RequestBody List<Airline> airlinesList) {
-        airlineService.saveAirlines(airlinesList);
-        return ResponseEntity.accepted().build();
+    @Override
+    public ResponseEntity<Void> deleteAirline(String icaoCode) {
+        return null;
     }
+
+    @Override
+    public ResponseEntity<List<AirlineResponseDto>> getAirlineByIcao(String icaoCode) {
+        return ResponseEntity.ok(airlineService.findAirlinesByIcaoCode(icaoCode));
+    }
+
+    @Override
+    public ResponseEntity<List<AirlineResponseDto>> listAirlines(Integer page, Integer size) {
+        return ResponseEntity.ok(airlineService.listAirlines());
+    }
+
+    @Transactional
+    @Override
+    public ResponseEntity<AirlineResponseDto> updateAirline(String icaoCode, AirlineUpdateRequestDto airlineUpdateRequestDto) {
+        return null;
+    }
+
+//    @Transactional
+//    @PostMapping("/add-multiple-airlines")
+//    public ResponseEntity<Void> addMultipleAirlines(@RequestBody List<AirlineResponseDto> airlinesList) {
+//        airlineService.saveMultipleAirlines(airlinesList);
+//        return ResponseEntity.accepted().build();
+//    }
 
 }

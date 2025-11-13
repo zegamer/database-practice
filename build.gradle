@@ -5,6 +5,7 @@ plugins {
     id 'org.springframework.boot' version '3.5.7'
     id 'io.spring.dependency-management' version '1.1.7'
     id "org.openapi.generator" version '7.14.0'
+//    id "com.diffplug.spotless" version '8.0.0'
 }
 
 
@@ -20,6 +21,7 @@ java {
 
 repositories {
     mavenCentral()
+    gradlePluginPortal()
 }
 
 dependencies {
@@ -32,9 +34,9 @@ dependencies {
     compileOnly("org.projectlombok:lombok:1.18.42")
     annotationProcessor("org.projectlombok:lombok:1.18.42")
 
-    implementation("org.projectlombok:lombok-mapstruct-binding:0.2.0")
     implementation("org.mapstruct:mapstruct:1.6.3")
-    implementation("org.mapstruct:mapstruct-processor:1.6.3")
+    annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
+    annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
 
     implementation("org.liquibase:liquibase-core:5.0.1")
     runtimeOnly('org.postgresql:postgresql')
@@ -87,10 +89,6 @@ tasks.register("openApiPlaneStuffCodeGenerator", GenerateTask) {
     modelPackage = "com.zegamer.planes.planesStuff.provider.models"
 }
 
-compileJava {
-    dependsOn tasks.named("openApiPlaneStuffCodeGenerator")
-}
-
 sourceSets {
     main {
         java {
@@ -98,4 +96,26 @@ sourceSets {
             srcDir "${projectDir}/build/src/main/java"
         }
     }
+}
+
+//spotless {
+//    java {
+//        target "*/src/*/java/**/*.java"
+//        targetExclude "build/src/main/java/**/*.java"
+//
+//        cleanthat()
+//        formatAnnotations()
+//        removeUnusedImports()
+//
+//        googleJavaFormat('1.17')
+//                .aosp()
+//                .reflowLongStrings()
+//                .formatJavadoc(true)
+//                .reorderImports(true)
+//    }
+//}
+
+compileJava {
+    dependsOn tasks.named("openApiPlaneStuffCodeGenerator")
+//    dependsOn 'spotlessApply'
 }
